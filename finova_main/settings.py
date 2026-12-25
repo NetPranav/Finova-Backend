@@ -20,7 +20,13 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-r%u$$pc#%l_dp%!35t55xi@h&y9^=dpxzhs@le&lyi%ti_jmqj'
+# Read from the environment or the git-ignored .env; a random key is used if neither exists.
+import os, secrets
+_env = BASE_DIR / '.env'
+SECRET_KEY = os.environ.get('SECRET_KEY') or next(
+    (l.split('=', 1)[1] for l in (_env.read_text().splitlines() if _env.exists() else []) if l.startswith('SECRET_KEY=')),
+    None,
+) or secrets.token_urlsafe(50)
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
